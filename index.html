@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solvapack</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#1b2430; --muted:#6b7686; --line:#e3e7ee;
+  --accent:#2f5fd0; --accent-soft:#e8eefc;
+  --green:#157a4b; --green-bg:#e3f5ec; --amber:#8a5a00; --amber-bg:#fdf0d5;
+  --grey:#555e6b; --grey-bg:#eceff3; --blue:#1d5aa8; --blue-bg:#e2eefb; --red:#b0322d; --red-bg:#fbe7e5;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14181f; --card:#1c222b; --ink:#e8ecf2; --muted:#98a3b3; --line:#2b3340;
+    --accent:#7ea2f5; --accent-soft:#232e47;
+    --green:#6fd3a0; --green-bg:#16352a; --amber:#f0c36a; --amber-bg:#3a2e12;
+    --grey:#b3bcc8; --grey-bg:#2a313c; --blue:#8bbcf0; --blue-bg:#1c2f47; --red:#f0908b; --red-bg:#3d1f1e;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:16px;padding:14px 0}
+nav{display:flex;gap:4px}
+nav a{padding:16px 14px 13px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;font-weight:600;font-size:14px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--accent);border-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:22px;margin:0}
+h2{font-size:16px;margin:0}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{border-color:var(--red)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{padding:14px 16px}
+.tile b{display:block;font-size:24px}
+.tile span{color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:10px;margin-bottom:12px}
+.search{flex:1;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr[data-href]{cursor:pointer}
+tr[data-href]:hover td{background:var(--accent-soft)}
+.name{font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.chip{display:inline-block;background:var(--grey-bg);color:var(--grey);border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-active,.b-confirmed{background:var(--green-bg);color:var(--green)}
+.b-soon,.b-talks{background:var(--amber-bg);color:var(--amber)}
+.b-expired,.b-potential{background:var(--grey-bg);color:var(--grey)}
+.b-scheduled{background:var(--blue-bg);color:var(--blue)}
+.b-nodates{background:var(--grey-bg);color:var(--grey)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:12px}
+.crumbs a{color:var(--accent);text-decoration:none;font-weight:600}
+.crumbs a:hover{text-decoration:underline}
+.crumbs span.sep{margin:0 6px}
+.section{margin-top:26px}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel{padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px;margin-top:16px}
+label.f{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.f-wide{grid-column:1/-1}
+input.in,textarea.in,select.in{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 9px;margin-top:3px;resize:vertical}
+input.in:hover,textarea.in:hover,select.in:hover{border-color:var(--line)}
+input.in:focus,textarea.in:focus,select.in:focus{outline:none;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent-soft)}
+input.in::placeholder,textarea.in::placeholder{color:var(--muted);opacity:.7}
+input.title{font-size:22px;font-weight:700;margin:0 0 0 -9px;width:calc(100% + 9px)}
+td input.in,td select.in{margin-top:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pcard{padding:16px;cursor:pointer;transition:border-color .12s}
+.pcard:hover{border-color:var(--accent)}
+.pcard .cat{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pcard .pn{font-weight:700;font-size:16px;margin:3px 0 4px}
+.pcard .pd{color:var(--muted);font-size:13px;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .pf{display:flex;justify-content:space-between;margin-top:10px;font-size:13px}
+.empty{padding:36px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.empty .btn{margin-top:12px}
+.xbtn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:2px 8px;border-radius:6px}
+.xbtn:hover{color:var(--red);background:var(--red-bg)}
+.tl{position:relative;height:14px;background:var(--grey-bg);border-radius:7px;min-width:220px}
+.tl .bar{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--accent);opacity:.85}
+.tl .bar.expired{background:var(--grey);opacity:.5}
+.tl .bar.soon{background:#d99a1a}
+.tl .bar.scheduled{background:var(--blue)}
+.tl .today{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.legend{font-size:12px;color:var(--muted);margin:10px 4px 0}
+.overlay{position:fixed;inset:0;background:rgba(10,14,20,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.overlay.on{display:flex}
+.modal{background:var(--card);border-radius:14px;width:100%;max-width:460px;padding:22px;max-height:90vh;overflow:auto;border:1px solid var(--line)}
+.modal h2{font-size:18px;margin-bottom:6px}
+.modal .fld{margin-top:12px}
+.modal .in{border-color:var(--line);margin-top:4px;background:var(--card)}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.banner{background:var(--amber-bg);color:var(--amber);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:14px}
+.login{max-width:380px;margin:60px auto;padding:26px}
+.login h1{margin-bottom:4px}
+.login .fld{margin-top:14px}
+.login .in{border-color:var(--line);background:var(--card);margin-top:4px}
+.login .btn{width:100%;margin-top:18px}
+.err{color:var(--red);font-size:13px;margin-top:12px;min-height:18px}
+tr.dategrp td{background:var(--bg);font-weight:700;font-size:13px;color:var(--muted);padding:8px 16px}
+tr.done td{opacity:.55}
+tr.done .name{text-decoration:line-through}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.filters select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+td.clk{cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;display:none;z-index:30}
+.groupname{font-weight:700}
+@media (max-width:640px){ .top-in{gap:8px} th,td{padding:10px 12px} }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">Solvapack</div>
+  <nav id="nav">
+    <a href="#companies" data-tab="companies">Companies</a>
+    <a href="#schedule" data-tab="schedule">Schedule</a>
+  </nav>
+  <div id="who" style="margin-left:auto;display:none;align-items:center;gap:10px;font-size:13px;color:var(--muted)"></div>
+</div></header>
+<main id="app"><div class="empty">Loading…</div></main>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCBeWaNf0BfnS1JSs5MZCMxFieEXu88YNI",
+  authDomain: "solvapack.firebaseapp.com",
+  projectId: "solvapack",
+  storageBucket: "solvapack.firebasestorage.app",
+  messagingSenderId: "1007446803192",
+  appId: "1:1007446803192:web:f2975722e45ae817b0310d"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const fdb = getFirestore(fbApp);
+
+(function(){
+"use strict";
+var app=document.getElementById("app"), overlay=document.getElementById("overlay"), modal=document.getElementById("modal");
+var clients=[], events=[], unsubEv=null, evFilter={when:'upcoming',client:'',type:''}, EV_TYPES=['Meeting','Site visit','Call','Delivery','Other'], loaded=false, authReady=false, user=null, unsub=null, dirty=false, loadError='';
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none";},3000);}
+function pd(s){if(!s)return null;var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function fmt(s){var d=pd(s);return d?d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"—";}
+function days(a,b){return Math.round((b-a)/86400000);}
+function duration(s,e){
+  var a=pd(s),b=pd(e); if(!a||!b)return "—"; if(b<a)return "End is before start";
+  var m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(), d=b.getDate()-a.getDate();
+  if(d<0){m--;} if(m<0)m=0;
+  var y=Math.floor(m/12), mo=m%12, out=[];
+  if(y)out.push(y+(y>1?" yrs":" yr")); if(mo)out.push(mo+(mo>1?" mos":" mo"));
+  if(!out.length)out.push(Math.max(days(a,b),0)+" days");
+  return out.join(" ");
+}
+function status(c){
+  var s=pd(c.start), e=pd(c.end), t=today();
+  if(!s||!e)return {k:"nodates",label:"No dates"};
+  if(t<s)return {k:"scheduled",label:"Scheduled"};
+  if(t>e)return {k:"expired",label:"Expired"};
+  if(days(t,e)<=90)return {k:"soon",label:"Expiring soon"};
+  return {k:"active",label:"Active"};
+}
+function left(c){
+  var s=pd(c.start), e=pd(c.end), t=today();
+  if(!s||!e)return "";
+  if(t<s)return "Starts in "+days(t,s)+" days";
+  if(t>e)return "Ended "+days(e,t)+" days ago";
+  return days(t,e)+" days left";
+}
+function badge(c){var s=status(c);return '<span class="badge b-'+s.k+'">'+s.label+'</span>';}
+function byName(a,b){return (a.name||"").localeCompare(b.name||"");}
+function find(id){for(var i=0;i<clients.length;i++)if(clients[i].id===id)return clients[i];return null;}
+function prods(c){if(!c.products)c.products=[];return c.products;}
+function buyers(p){if(!p.buyers)p.buyers=[];return p.buyers;}
+
+/* ---------- persistence ---------- */
+function msg(e){return (e&&(e.message||e.code))||String(e||"unknown error");}
+function persist(c){
+  var data=JSON.parse(JSON.stringify(c)); delete data.id;
+  setDoc(doc(fdb,"clients",c.id),data).catch(function(e){toast("Couldn't save: "+msg(e));});
+}
+function remove(c){
+  clients=clients.filter(function(x){return x.id!==c.id;});
+  deleteDoc(doc(fdb,"clients",c.id)).catch(function(e){toast("Couldn't delete: "+msg(e));});
+  events.filter(function(x){return x.clientId===c.id;}).forEach(removeEv);
+}
+function persistEv(e){
+  var data=JSON.parse(JSON.stringify(e)); delete data.id;
+  setDoc(doc(fdb,"events",e.id),data).catch(function(x){toast("Couldn't save: "+msg(x));});
+}
+function removeEv(e){
+  events=events.filter(function(x){return x.id!==e.id;});
+  deleteDoc(doc(fdb,"events",e.id)).catch(function(x){toast("Couldn't delete: "+msg(x));});
+}
+
+/* ---------- modal forms ---------- */
+function closeModal(){overlay.classList.remove("on");modal.innerHTML="";}
+function openForm(o){
+  var h='<h2>'+esc(o.title)+'</h2><form id="mform">';
+  o.fields.forEach(function(f){
+    h+='<div class="fld"><label class="f">'+esc(f.label)+(f.required?" *":"")+'</label>';
+    if(f.type==="textarea")h+='<textarea class="in" name="'+f.name+'" rows="3" placeholder="'+esc(f.ph||"")+'"></textarea>';
+    else if(f.type==="select"){h+='<select class="in" name="'+f.name+'">'+f.options.map(function(x){var v=typeof x==="object"?x.v:x,l=typeof x==="object"?x.l:x;return '<option value="'+esc(v)+'">'+esc(l)+'</option>';}).join("")+'</select>';}
+    else h+='<input class="in" name="'+f.name+'" type="'+(f.type||"text")+'" placeholder="'+esc(f.ph||"")+'"'+(f.required?" required":"")+'>';
+    h+='</div>';
+  });
+  h+='<div class="acts">'+(o.onDelete?'<button type="button" class="btn danger" id="mdel" style="margin-right:auto">Delete</button>':'')+'<button type="button" class="btn" data-act="close">Cancel</button><button class="btn primary" type="submit">'+esc(o.submit||"Save")+'</button></div></form>';
+  modal.innerHTML=h; overlay.classList.add("on");
+  var mf0=document.getElementById("mform");
+  o.fields.forEach(function(f){if(f.value!==undefined&&f.value!==null)mf0.elements[f.name].value=f.value;});
+  if(o.onDelete)document.getElementById("mdel").onclick=function(){closeModal();o.onDelete();};
+  var first=modal.querySelector("input,textarea,select"); if(first)first.focus();
+  document.getElementById("mform").addEventListener("submit",function(e){
+    e.preventDefault(); var v={}; o.fields.forEach(function(f){v[f.name]=e.target.elements[f.name].value.trim();});
+    if(v.start&&v.end&&pd(v.end)<pd(v.start)){toast("End date must be after the start date");return;}
+    closeModal(); o.onSubmit(v);
+  });
+}
+function confirmBox(title,text,go){
+  modal.innerHTML='<h2>'+esc(title)+'</h2><p class="muted">'+esc(text)+'</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn danger" id="yes">Delete</button></div>';
+  overlay.classList.add("on");
+  document.getElementById("yes").onclick=function(){closeModal();go();};
+}
+
+/* ---------- views ---------- */
+function viewCompanies(q){
+  var list=clients.slice().sort(byName);
+  var term=(q||"").toLowerCase();
+  var act=clients.filter(function(c){var k=status(c).k;return k==="active"||k==="soon";}).length;
+  var soon=clients.filter(function(c){return status(c).k==="soon";}).length;
+  var t0=today(), wk=events.filter(function(e){var d=pd(e.date);return d&&!e.done&&days(t0,d)>=0&&days(t0,d)<=7;}).length;
+  var h='<div class="pagehead"><div><h1>Client companies</h1><div class="sub">Click a company to see its products.</div></div><button class="btn primary" data-act="add-company">+ Add company</button></div>';
+  h+='<div class="tiles"><div class="card tile"><b>'+clients.length+'</b><span>Client companies</span></div><div class="card tile"><b>'+act+'</b><span>Active contracts</span></div><div class="card tile"><b>'+soon+'</b><span>Expiring within 90 days</span></div><div class="card tile"><b>'+wk+'</b><span>Events in the next 7 days</span></div></div>';
+  if(!clients.length){
+    return h+'<div class="card empty"><b>No client companies yet</b>Add the first company you have a contract with.<br><button class="btn primary" data-act="add-company">+ Add company</button></div>';
+  }
+  h+='<div class="toolbar"><input class="search" id="q" placeholder="Search companies or products…" value="'+esc(q||"")+'"></div>';
+  h+='<div class="card tablewrap"><table><thead><tr><th>Company</th><th>Contract duration</th><th>Status</th><th>Products</th></tr></thead><tbody>';
+  var n=0;
+  list.forEach(function(c){
+    var hay=(c.name+" "+prods(c).map(function(p){return p.name;}).join(" ")).toLowerCase();
+    if(term&&hay.indexOf(term)<0)return; n++;
+    var ps=prods(c), chips=ps.slice(0,3).map(function(p){return '<span class="chip">'+esc(p.name)+'</span>';}).join("");
+    if(ps.length>3)chips+='<span class="chip">+'+(ps.length-3)+' more</span>';
+    if(!ps.length)chips='<span class="muted small">No products yet</span>';
+    h+='<tr data-href="#company-'+c.id+'"><td><div class="name">'+esc(c.name)+'</div><div class="muted small">'+(c.contact?esc(c.contact):"")+'</div></td>'+
+       '<td><div>'+esc(duration(c.start,c.end))+'</div><div class="muted small">'+fmt(c.start)+' → '+fmt(c.end)+'</div></td>'+
+       '<td>'+badge(c)+'<div class="muted small">'+esc(left(c))+'</div></td><td>'+chips+'</td></tr>';
+  });
+  if(!n)h+='<tr><td colspan="4" class="muted">No matches.</td></tr>';
+  return h+'</tbody></table></div>';
+}
+
+function fmtTime(t){if(!t)return "All day";var p=t.split(":"),h=+p[0],m=p[1]||"00";return ((h%12)||12)+":"+m+" "+(h>=12?"PM":"AM");}
+function dateLabel(iso){
+  var d=pd(iso); if(!d)return "No date"; var n=days(today(),d);
+  var base=d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+  return (n===0?"Today · ":n===1?"Tomorrow · ":n===-1?"Yesterday · ":"")+base;
+}
+function evKey(e){return (e.date||"")+" "+(e.time||"");}
+function typeBadge(t){var k=t==="Meeting"?"scheduled":t==="Site visit"?"soon":t==="Call"?"active":"nodates";return '<span class="badge b-'+k+'">'+esc(t||"Other")+'</span>';}
+function evRow(e,showClient){
+  var c=find(e.clientId);
+  return '<tr class="'+(e.done?"done":"")+'"><td style="width:40px"><input type="checkbox" title="Mark done" data-act="toggle-done" data-e="'+e.id+'"'+(e.done?" checked":"")+'></td>'+
+    '<td style="white-space:nowrap">'+esc(fmtTime(e.time))+'</td><td>'+typeBadge(e.type)+'</td>'+
+    '<td class="clk" data-act="edit-event" data-e="'+e.id+'"><div class="name">'+esc(e.title)+'</div>'+(e.location||e.notes?'<div class="muted small">'+esc([e.location,e.notes].filter(Boolean).join(" · "))+'</div>':"")+'</td>'+
+    (showClient?'<td>'+(c?'<a href="#company-'+c.id+'" style="color:var(--accent);font-weight:600;text-decoration:none">'+esc(c.name)+'</a>':'<span class="muted">Removed company</span>')+'</td>':"")+'</tr>';
+}
+function viewSchedule(){
+  var h='<div class="pagehead"><div><h1>Schedule</h1><div class="sub">Meetings, site visits and other plans with each client. Click an event to edit it.</div></div><button class="btn primary" data-act="add-event">+ Add event</button></div>';
+  var f=evFilter, t=today();
+  h+='<div class="filters"><select data-evf="when"><option value="upcoming"'+(f.when==="upcoming"?" selected":"")+'>Upcoming</option><option value="past"'+(f.when==="past"?" selected":"")+'>Past</option><option value="all"'+(f.when==="all"?" selected":"")+'>All</option></select>'+
+     '<select data-evf="client"><option value="">All companies</option>'+clients.slice().sort(byName).map(function(c){return '<option value="'+c.id+'"'+(f.client===c.id?" selected":"")+'>'+esc(c.name)+'</option>';}).join("")+'</select>'+
+     '<select data-evf="type"><option value="">All types</option>'+EV_TYPES.map(function(x){return '<option'+(f.type===x?" selected":"")+'>'+x+'</option>';}).join("")+'</select></div>';
+  var list=events.filter(function(e){
+    var d=pd(e.date);
+    if(f.when==="upcoming"&&d&&d<t)return false;
+    if(f.when==="past"&&(!d||d>=t))return false;
+    if(f.client&&e.clientId!==f.client)return false;
+    if(f.type&&e.type!==f.type)return false;
+    return true;
+  }).sort(function(a,b){return f.when==="past"?evKey(b).localeCompare(evKey(a)):evKey(a).localeCompare(evKey(b));});
+  if(!list.length){
+    return h+'<div class="card empty"><b>'+(events.length?"No events match these filters":"Nothing scheduled yet")+'</b>'+(events.length?"Try changing the filters above.":"Add a meeting, site visit or call with one of your clients.")+'<br>'+(events.length?"":'<button class="btn primary" data-act="add-event">+ Add event</button>')+'</div>';
+  }
+  h+='<div class="card tablewrap"><table><thead><tr><th></th><th>Time</th><th>Type</th><th>Event</th><th>Company</th></tr></thead><tbody>';
+  var last=null;
+  list.forEach(function(e){
+    if(e.date!==last){last=e.date;h+='<tr class="dategrp"><td colspan="5">'+esc(dateLabel(e.date))+'</td></tr>';}
+    h+=evRow(e,true);
+  });
+  return h+'</tbody></table></div>';
+}
+function eventForm(e,presetClient){
+  var isNew=!e;
+  if(!clients.length){toast("Add a client company first");return;}
+  var f=[
+    {name:"title",label:"Title",required:true,ph:"e.g. Contract review meeting",value:e?e.title:""},
+    {name:"clientId",label:"Company",type:"select",options:clients.slice().sort(byName).map(function(c){return {v:c.id,l:c.name};}),value:e?e.clientId:(presetClient||clients.slice().sort(byName)[0].id)},
+    {name:"type",label:"Type",type:"select",options:EV_TYPES,value:e?e.type:"Meeting"},
+    {name:"date",label:"Date",type:"date",required:true,value:e?e.date:""},
+    {name:"time",label:"Time (optional)",type:"time",value:e?e.time:""},
+    {name:"location",label:"Location / link",value:e?e.location:""},
+    {name:"notes",label:"Notes",type:"textarea",value:e?e.notes:""}
+  ];
+  openForm({title:isNew?"Add an event":"Edit event",submit:isNew?"Add event":"Save",fields:f,
+    onDelete:isNew?null:function(){confirmBox("Delete this event?","This can't be undone.",function(){removeEv(e);render();});},
+    onSubmit:function(v){
+      var o=e||{id:uid(),done:false};
+      o.title=v.title;o.clientId=v.clientId;o.type=v.type;o.date=v.date;o.time=v.time;o.location=v.location;o.notes=v.notes;
+      if(isNew)events.push(o);
+      persistEv(o);render();
+    }});
+}
+function viewCompany(c){
+  var h='<div class="crumbs"><a href="#companies">Companies</a><span class="sep">/</span><span id="crumb-c">'+esc(c.name)+'</span></div>';
+  h+='<div class="card panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:240px"><input class="in title" data-f="name" data-c="'+c.id+'" value="'+esc(c.name)+'" placeholder="Company name"></div><div id="live-status" style="text-align:right">'+badge(c)+'<div class="muted small">'+esc(left(c))+'</div></div></div>';
+  h+='<div class="grid2">'+
+     fld("Contract start","start",c,"date")+fld("Contract end","end",c,"date")+
+     '<div><label class="f">Duration</label><div id="live-dur" style="padding:7px 9px 0;margin-top:3px">'+esc(duration(c.start,c.end))+'</div></div>'+
+     fld("Contact person / details","contact",c,"text","Name, email or phone")+
+     '<div class="f-wide"><label class="f">Notes</label><textarea class="in" rows="2" data-f="notes" data-c="'+c.id+'" placeholder="Anything worth remembering about this contract">'+esc(c.notes||"")+'</textarea></div></div></div>';
+  var ps=prods(c);
+  h+='<div class="section"><div class="sechead"><h2>Products ('+ps.length+')</h2><button class="btn primary sm" data-act="add-product" data-c="'+c.id+'">+ Add product</button></div>';
+  if(!ps.length)h+='<div class="card empty"><b>No products yet</b>Add what this company supplies to us.<br><button class="btn primary" data-act="add-product" data-c="'+c.id+'">+ Add product</button></div>';
+  else{
+    h+='<div class="pgrid">';
+    ps.forEach(function(p){
+      var nb=buyers(p).length;
+      h+='<div class="card pcard" data-href="#product-'+c.id+'-'+p.id+'"><div class="cat">'+esc(p.category||"Uncategorized")+'</div><div class="pn">'+esc(p.name)+'</div><div class="pd">'+esc(p.description||"No description")+'</div><div class="pf"><span>'+esc(p.price||"")+'</span><span class="muted">'+nb+' supply target'+(nb===1?"":"s")+' →</span></div></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  var evs=events.filter(function(e){return e.clientId===c.id;}).sort(function(a,b){return evKey(a).localeCompare(evKey(b));});
+  h+='<div class="section"><div class="sechead"><h2>Schedule ('+evs.length+')</h2><button class="btn primary sm" data-act="add-event" data-c="'+c.id+'">+ Add event</button></div>';
+  if(!evs.length)h+='<div class="card empty"><b>Nothing scheduled</b>Add a meeting or site visit with this company.</div>';
+  else{h+='<div class="card tablewrap"><table><tbody>';var lastd=null;evs.forEach(function(e){if(e.date!==lastd){lastd=e.date;h+='<tr class="dategrp"><td colspan="4">'+esc(dateLabel(e.date))+'</td></tr>';}h+=evRow(e,false);});h+='</tbody></table></div>';}
+  h+='</div><div class="section" style="text-align:right"><button class="btn danger sm" data-act="del-company" data-c="'+c.id+'">Delete this company</button></div>';
+  return h;
+}
+function fld(label,f,o,type,ph){return '<div><label class="f">'+label+'</label><input class="in" type="'+type+'" data-f="'+f+'" data-c="'+o.id+'" value="'+esc(o[f]||"")+'" placeholder="'+esc(ph||"")+'"></div>';}
+
+function viewProduct(c,p){
+  var h='<div class="crumbs"><a href="#companies">Companies</a><span class="sep">/</span><a href="#company-'+c.id+'">'+esc(c.name)+'</a><span class="sep">/</span><span id="crumb-p">'+esc(p.name)+'</span></div>';
+  var at='data-c="'+c.id+'" data-p="'+p.id+'"';
+  h+='<div class="card panel"><input class="in title" data-f="name" '+at+' value="'+esc(p.name)+'" placeholder="Product name">'+
+     '<div class="grid2"><div><label class="f">Category</label><input class="in" data-f="category" '+at+' value="'+esc(p.category||"")+'" placeholder="e.g. Packaging"></div>'+
+     '<div><label class="f">Price / unit</label><input class="in" data-f="price" '+at+' value="'+esc(p.price||"")+'" placeholder="e.g. ₱120 per kg"></div>'+
+     '<div class="f-wide"><label class="f">Description</label><textarea class="in" rows="3" data-f="description" '+at+' placeholder="What is this product?">'+esc(p.description||"")+'</textarea></div></div>'+
+     '<div class="muted small" style="margin-top:10px">Supplied by <b>'+esc(c.name)+'</b></div></div>';
+  var bs=buyers(p);
+  h+='<div class="section"><div class="sechead"><div><h2>Can be supplied to ('+bs.length+')</h2><div class="sub">Other companies this product could be sold to.</div></div><button class="btn primary sm" data-act="add-buyer" '+at+'>+ Add company</button></div>';
+  if(!bs.length)h+='<div class="card empty"><b>No supply targets yet</b>Add companies that could buy this product.<br><button class="btn primary" data-act="add-buyer" '+at+'>+ Add company</button></div>';
+  else{
+    h+='<div class="card tablewrap"><table><thead><tr><th>Company</th><th style="width:150px">Status</th><th>Notes</th><th style="width:44px"></th></tr></thead><tbody>';
+    bs.forEach(function(b){
+      var bt=at+' data-b="'+b.id+'"';
+      h+='<tr><td><input class="in" data-f="name" '+bt+' value="'+esc(b.name)+'" placeholder="Company name"></td>'+
+         '<td><select class="in" data-f="status" '+bt+'>'+["Potential","In talks","Confirmed"].map(function(s){return '<option'+((b.status||"Potential")===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select></td>'+
+         '<td><input class="in" data-f="notes" '+bt+' value="'+esc(b.notes||"")+'" placeholder="Optional notes"></td>'+
+         '<td><button class="xbtn" title="Remove" data-act="del-buyer" '+bt+'>×</button></td></tr>';
+    });
+    h+='</tbody></table></div>';
+  }
+  h+='</div><div class="section" style="text-align:right"><button class="btn danger sm" data-act="del-product" '+at+'>Delete this product</button></div>';
+  return h;
+}
+
+function loginHtml(){
+  return '<div class="card login"><h1>Sign in</h1><div class="sub">Use the email and password your admin created for you.</div>'+
+  '<form id="login"><div class="fld"><label class="f">Email</label><input class="in" name="email" type="email" required autocomplete="username"></div>'+
+  '<div class="fld"><label class="f">Password</label><input class="in" name="password" type="password" required autocomplete="current-password"></div>'+
+  '<div class="err" id="loginerr"></div><button class="btn primary" type="submit">Sign in</button></form></div>';
+}
+function updateWho(){
+  var w=document.getElementById("who"), nav=document.getElementById("nav");
+  if(user){w.style.display="flex";w.innerHTML='<span>'+esc(user.email||"")+'</span><button class="btn sm" data-act="signout">Sign out</button>';nav.style.visibility="visible";}
+  else{w.style.display="none";w.innerHTML="";nav.style.visibility="hidden";}
+}
+/* ---------- router ---------- */
+function render(){
+  dirty=false;
+  var raw=location.hash.slice(1)||"companies", parts=raw.split("-"), v=parts[0], tab="companies", html="";
+  if(!authReady){app.innerHTML='<div class="empty">Loading…</div>';return;}
+  if(!user){app.innerHTML=loginHtml();return;}
+  if(loadError){app.innerHTML='<div class="banner">Couldn\'t load your data: '+esc(loadError)+'. Check the Firestore rules and that the database was created.</div>';return;}
+  if(!loaded){app.innerHTML='<div class="empty">Loading…</div>';return;}
+  var q=(document.getElementById("q")||{}).value||"";
+  if(v==="company"&&find(parts[1])){html=viewCompany(find(parts[1]));}
+  else if(v==="product"&&find(parts[1])&&prods(find(parts[1])).filter(function(p){return p.id===parts[2];})[0]){
+    var c=find(parts[1]); html=viewProduct(c,prods(c).filter(function(p){return p.id===parts[2];})[0]);
+  } else if(v==="schedule"){tab="schedule";html=viewSchedule();}
+  else {html=viewCompanies(q);}
+  app.innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.classList.toggle("on",a.dataset.tab===tab);});
+}
+window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);});
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var a=e.target.closest("[data-act]");
+  if(a){
+    var act=a.dataset.act, c=find(a.dataset.c), p=c&&a.dataset.p?prods(c).filter(function(x){return x.id===a.dataset.p;})[0]:null;
+    if(act==="close"){closeModal();return;}
+    if(act==="signout"){signOut(auth);return;}
+    if(act==="add-event"){eventForm(null,a.dataset.c);return;}
+    if(act==="edit-event"){var ev=events.filter(function(x){return x.id===a.dataset.e;})[0];if(ev)eventForm(ev);return;}
+    if(act==="toggle-done"){var ev2=events.filter(function(x){return x.id===a.dataset.e;})[0];if(ev2){ev2.done=!!a.checked;persistEv(ev2);render();}return;}
+    if(act==="add-company"){
+      openForm({title:"Add a client company",submit:"Add company",fields:[
+        {name:"name",label:"Company name",required:true},
+        {name:"start",label:"Contract start",type:"date"},{name:"end",label:"Contract end",type:"date"},
+        {name:"contact",label:"Contact person / details",ph:"Name, email or phone"}],
+        onSubmit:function(v){var n={id:uid(),name:v.name,start:v.start,end:v.end,contact:v.contact,notes:"",products:[]};clients.push(n);persist(n);location.hash="company-"+n.id;render();}});
+      return;
+    }
+    if(act==="add-product"&&c){
+      openForm({title:"Add a product",submit:"Add product",fields:[
+        {name:"name",label:"Product name",required:true},{name:"category",label:"Category"},
+        {name:"price",label:"Price / unit",ph:"e.g. ₱120 per kg"},{name:"description",label:"Description",type:"textarea"}],
+        onSubmit:function(v){var n={id:uid(),name:v.name,category:v.category,price:v.price,description:v.description,buyers:[]};prods(c).push(n);persist(c);render();}});
+      return;
+    }
+    if(act==="add-buyer"&&p){
+      openForm({title:"Add a company this product can supply to",submit:"Add",fields:[
+        {name:"name",label:"Company name",required:true},
+        {name:"status",label:"Status",type:"select",options:["Potential","In talks","Confirmed"]},
+        {name:"notes",label:"Notes"}],
+        onSubmit:function(v){buyers(p).push({id:uid(),name:v.name,status:v.status,notes:v.notes});persist(c);render();}});
+      return;
+    }
+    if(act==="del-company"&&c){confirmBox("Delete "+c.name+"?","This removes the company, its products and its supply targets. This can't be undone.",function(){remove(c);location.hash="companies";render();});return;}
+    if(act==="del-product"&&p){confirmBox("Delete "+p.name+"?","This removes the product and its supply targets.",function(){c.products=prods(c).filter(function(x){return x!==p;});persist(c);location.hash="company-"+c.id;render();});return;}
+    if(act==="del-buyer"&&p){p.buyers=buyers(p).filter(function(x){return x.id!==a.dataset.b;});persist(c);render();return;}
+  }
+  var r=e.target.closest("[data-href]");
+  if(r&&!e.target.closest("input,select,textarea,button")){location.hash=r.dataset.href.slice(1);}
+});
+overlay.addEventListener("mousedown",function(e){if(e.target===overlay)closeModal();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+document.addEventListener("input",function(e){if(e.target.id==="q")render2(e.target);});
+function render2(el){var pos=el.selectionStart;render();var n=document.getElementById("q");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}}
+
+document.addEventListener("change",function(e){
+  var fl=e.target.closest("[data-evf]");
+  if(fl){evFilter[fl.dataset.evf]=fl.value;render();return;}
+  var el=e.target.closest("[data-f]"); if(!el)return;
+  var c=find(el.dataset.c); if(!c)return;
+  var t=c;
+  if(el.dataset.p){t=prods(c).filter(function(x){return x.id===el.dataset.p;})[0];}
+  if(t&&el.dataset.b){t=buyers(t).filter(function(x){return x.id===el.dataset.b;})[0];}
+  if(!t)return;
+  var val=el.value;
+  if(el.dataset.f==="name"&&!val.trim()){val="Untitled";el.value=val;}
+  if(c===t&&(el.dataset.f==="start"||el.dataset.f==="end")){
+    var s=el.dataset.f==="start"?val:c.start, en=el.dataset.f==="end"?val:c.end;
+    if(s&&en&&pd(en)<pd(s)){toast("End date must be after the start date");el.value=t[el.dataset.f]||"";return;}
+  }
+  t[el.dataset.f]=val; persist(c);
+  var q=function(id){return document.getElementById(id);};
+  if(q("live-status"))q("live-status").innerHTML=badge(c)+'<div class="muted small">'+esc(left(c))+'</div>';
+  if(q("live-dur"))q("live-dur").textContent=duration(c.start,c.end);
+  if(el.dataset.f==="name"&&!el.dataset.b){if(q("crumb-c")&&!el.dataset.p)q("crumb-c").textContent=val;if(q("crumb-p")&&el.dataset.p)q("crumb-p").textContent=val;}
+});
+
+document.addEventListener("submit",function(e){
+  if(e.target.id!=="login")return;
+  e.preventDefault();
+  var f=e.target, err=document.getElementById("loginerr"); err.textContent="";
+  signInWithEmailAndPassword(auth,f.elements.email.value.trim(),f.elements.password.value).catch(function(x){
+    var c=x&&x.code||"";
+    err.textContent=/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?"Wrong email or password.":/too-many/.test(c)?"Too many tries. Wait a few minutes and try again.":"Couldn't sign in: "+msg(x);
+  });
+});
+document.addEventListener("focusout",function(){if(dirty)setTimeout(function(){var a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render();},50);});
+
+/* ---------- data ---------- */
+function refresh(){
+  var a=document.activeElement;
+  if(overlay.classList.contains("on")||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&app.contains(a)&&a.id!=="q"&&!a.hasAttribute("data-evf"))){dirty=true;return;}
+  render();
+}
+function onData(snap){
+  if(snap.metadata&&snap.metadata.hasPendingWrites)return;
+  clients=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o;});
+  loaded=true; loadError="";
+  refresh();
+}
+function onEvData(snap){
+  if(snap.metadata&&snap.metadata.hasPendingWrites)return;
+  events=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o;});
+  refresh();
+}
+onAuthStateChanged(auth,function(u){
+  user=u; authReady=true; clients=[]; events=[]; loaded=false; loadError="";
+  if(unsub){unsub();unsub=null;}
+  if(unsubEv){unsubEv();unsubEv=null;}
+  updateWho();
+  if(u){
+    unsub=onSnapshot(collection(fdb,"clients"),onData,function(e){loadError=msg(e);render();});
+    unsubEv=onSnapshot(collection(fdb,"events"),onEvData,function(e){toast("Couldn't load events: "+msg(e));});
+  }
+  render();
+});
+render();
+})();
+</script>
+</body>
+</html>
